@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>의료비 세액공제 계산기 (2026년 귀속) | 경상도 팩폭 연구소</title>
+<meta name="description" content="2026년 귀속 연말정산 의료비 세액공제를 30초에 계산합니다. 총급여 3% 문턱, 15%·20%·30% 공제율, 일반 부양가족 700만원 한도, 지방소득세 포함 절감액까지.">
+<style>
+  :root{
+    --blue:#2563eb; --blue-dark:#1d4ed8; --navy:#1e293b; --red:#dc2626;
+    --slate:#64748b; --line:#e2e8f0; --bg:#f8fafc; --white:#fff; --teal:#0d9488;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  body{
+    margin:0; background:var(--bg); color:var(--navy);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+    line-height:1.6; word-break:keep-all;
+  }
+  .wrap{max-width:560px; margin:0 auto; padding:28px 18px 64px;}
+  header{margin-bottom:22px;}
+  .eyebrow{font-size:12px; font-weight:700; color:var(--blue); letter-spacing:.06em; margin-bottom:8px;}
+  h1{font-size:24px; line-height:1.35; margin:0 0 10px; letter-spacing:-.02em;}
+  .sub{font-size:14px; color:var(--slate); margin:0;}
+  .card{background:var(--white); border:1px solid var(--line); border-radius:14px; padding:20px 18px; margin-bottom:16px;}
+  .card h2{font-size:15px; margin:0 0 14px; display:flex; align-items:center; gap:8px;}
+  .card h2 .num{
+    display:inline-flex; width:22px; height:22px; border-radius:50%;
+    background:var(--blue); color:#fff; font-size:12px; align-items:center; justify-content:center; flex:none;
+  }
+  label{display:block; font-size:13px; font-weight:600; color:#334155; margin:0 0 6px;}
+  .field{margin-bottom:16px;}
+  .field:last-child{margin-bottom:0;}
+  .inputrow{display:flex; align-items:center; gap:8px;}
+  input[type=number]{
+    width:100%; font-size:17px; font-weight:700; padding:12px 14px;
+    border:1.5px solid var(--line); border-radius:10px; background:#fff; color:var(--navy);
+    font-family:inherit;
+  }
+  input[type=number]:focus{outline:none; border-color:var(--blue); box-shadow:0 0 0 3px rgba(37,99,235,.12);}
+  .unit{font-size:14px; color:var(--slate); font-weight:600; flex:none;}
+  .hint{font-size:12px; color:var(--slate); margin:6px 0 0;}
+  .chips{display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;}
+  .chip{
+    font-size:12px; padding:6px 12px; border-radius:999px; border:1px solid var(--line);
+    background:#fff; color:#475569; cursor:pointer; font-family:inherit;
+  }
+  .chip:hover{border-color:var(--blue); color:var(--blue);}
+  button.go{
+    width:100%; padding:16px; font-size:16px; font-weight:800; color:#fff; background:var(--blue);
+    border:none; border-radius:12px; cursor:pointer; font-family:inherit; letter-spacing:-.01em;
+  }
+  button.go:active{background:var(--blue-dark);}
+  .result{display:none;}
+  .result.show{display:block;}
+  .verdict{
+    font-size:13px; font-weight:700; padding:10px 14px; border-radius:10px; margin-bottom:14px;
+  }
+  .v-ok{background:#eff6ff; color:var(--blue-dark);}
+  .v-no{background:#fef2f2; color:var(--red);}
+  .big{font-size:13px; color:var(--slate); font-weight:600; margin-bottom:4px;}
+  .big-num{font-size:32px; font-weight:800; letter-spacing:-.02em; color:var(--blue); margin-bottom:2px;}
+  .big-sub{font-size:12px; color:var(--slate); margin-bottom:18px;}
+  .rows{border-top:1px solid var(--line);}
+  .row{display:flex; justify-content:space-between; gap:12px; padding:11px 0; border-bottom:1px solid var(--line); font-size:14px;}
+  .row span:first-child{color:#475569;}
+  .row span:last-child{font-weight:700; color:var(--navy); text-align:right;}
+  .row.total span:last-child{color:var(--red);}
+  .note{font-size:12px; color:var(--slate); margin-top:14px; line-height:1.7;}
+  footer{font-size:12px; color:var(--slate); text-align:center; margin-top:26px; line-height:1.8;}
+  footer a{color:var(--blue); text-decoration:none;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">2026년 귀속 연말정산</div>
+    <h1>의료비 세액공제 계산기</h1>
+    <p class="sub">총급여 3% 문턱부터 700만원 한도까지, 내 숫자로 바로 확인하세요.</p>
+  </header>
+
+  <div class="card">
+    <h2><span class="num">1</span>내 소득</h2>
+    <div class="field">
+      <label for="salary">2026년 총급여 (비과세 제외)</label>
+      <div class="inputrow">
+        <input type="number" id="salary" inputmode="numeric" placeholder="예: 5000" step="10">
+        <span class="unit">만원</span>
+      </div>
+      <p class="hint">원천징수영수증의 '급여'에서 식대 같은 비과세 소득을 뺀 금액이에요.</p>
+      <div class="chips">
+        <button class="chip" data-salary="3000">3,000만원</button>
+        <button class="chip" data-salary="4000">4,000만원</button>
+        <button class="chip" data-salary="5000">5,000만원</button>
+        <button class="chip" data-salary="6000">6,000만원</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="num">2</span>2026년에 낸 의료비</h2>
+    <div class="field">
+      <label for="self">본인 · 6세 이하 · 65세 이상 · 장애인 · 산정특례자</label>
+      <div class="inputrow">
+        <input type="number" id="self" inputmode="numeric" placeholder="0" step="10">
+        <span class="unit">만원</span>
+      </div>
+      <p class="hint">한도가 없는 의료비예요. 1월 1일 기준 6세 이하, 12월 31일 기준 65세 이상이면 여기에 넣으세요.</p>
+    </div>
+    <div class="field">
+      <label for="general">그 밖의 부양가족 (배우자 · 7세 이상 자녀 등)</label>
+      <div class="inputrow">
+        <input type="number" id="general" inputmode="numeric" placeholder="0" step="10">
+        <span class="unit">만원</span>
+      </div>
+      <p class="hint">이 항목은 아무리 많아도 합쳐서 연 700만원까지만 인정돼요.</p>
+    </div>
+    <div class="field">
+      <label for="baby">미숙아 · 선천성이상아 의료비</label>
+      <div class="inputrow">
+        <input type="number" id="baby" inputmode="numeric" placeholder="0" step="10">
+        <span class="unit">만원</span>
+      </div>
+    </div>
+    <div class="field">
+      <label for="infer">난임시술비 (처방 약값 포함)</label>
+      <div class="inputrow">
+        <input type="number" id="infer" inputmode="numeric" placeholder="0" step="10">
+        <span class="unit">만원</span>
+      </div>
+      <p class="hint">실손보험금이나 본인부담상한제 환급금을 받았다면, 그 금액을 뺀 '내가 실제로 낸 돈'만 넣으세요.</p>
+    </div>
+  </div>
+
+  <button class="go" id="calcBtn">내 의료비 공제액 계산하기</button>
+
+  <div class="card result" id="result" style="margin-top:16px;">
+    <h2>계산 결과</h2>
+    <div class="verdict" id="verdict"></div>
+    <div class="big">예상 세액공제액</div>
+    <div class="big-num" id="credit">0원</div>
+    <div class="big-sub" id="creditSub"></div>
+    <div class="rows">
+      <div class="row"><span>총급여 3% 문턱</span><span id="rThreshold">-</span></div>
+      <div class="row"><span>일반 부양가족 공제 대상</span><span id="rGeneral">-</span></div>
+      <div class="row"><span>한도 없는 의료비 공제 대상</span><span id="rSelf">-</span></div>
+      <div class="row"><span>미숙아 · 선천성이상아 (20%)</span><span id="rBaby">-</span></div>
+      <div class="row"><span>난임시술비 (30%)</span><span id="rInfer">-</span></div>
+      <div class="row total"><span>지방소득세 포함 절감액</span><span id="rTotal">-</span></div>
+    </div>
+    <p class="note" id="note"></p>
+  </div>
+
+  <footer>
+    근거: 소득세법 제59조의4 제2항, 같은 법 시행령 제118조의5<br>
+    참고 계산용이며, 최종 금액은 회사 원천징수와 국세청 안내를 따릅니다.<br>
+    <a href="https://gs-fact.tistory.com/entry/medical-expense-tax-credit-2026-3-percent-700">자세한 설명 보기</a>
+  </footer>
+</div>
+
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var won = function(n){
+    if (!isFinite(n)) n = 0;
+    n = Math.round(n);
+    return n.toLocaleString('ko-KR') + '원';
+  };
+  var manwon = function(m){ return won(m * 10000); };
+
+  document.querySelectorAll('.chip').forEach(function(b){
+    b.addEventListener('click', function(){
+      $('salary').value = b.getAttribute('data-salary');
+    });
+  });
+
+  $('calcBtn').addEventListener('click', function(){
+    var salary = parseFloat($('salary').value) || 0;      // 만원
+    var self = parseFloat($('self').value) || 0;
+    var general = parseFloat($('general').value) || 0;
+    var baby = parseFloat($('baby').value) || 0;
+    var infer = parseFloat($('infer').value) || 0;
+
+    var threshold = salary * 0.03;   // 만원
+    var generalExcess = Math.max(0, general - threshold);
+    var generalUsed = Math.min(700, generalExcess);
+
+    var remain = 0;
+    if (general < threshold) remain = threshold - general;
+    var selfNet = Math.max(0, self - remain);
+
+    var remain2 = Math.max(0, threshold - general - self);
+    var babyNet = Math.max(0, baby - remain2);
+
+    var remain3 = Math.max(0, threshold - general - self - baby);
+    var inferNet = Math.max(0, infer - remain3);
+
+    var credit = generalUsed * 0.15 + selfNet * 0.15 + babyNet * 0.20 + inferNet * 0.30; // 만원
+    var total = credit * 1.1;
+
+    $('rThreshold').textContent = manwon(threshold);
+    $('rGeneral').textContent = manwon(generalUsed);
+    $('rSelf').textContent = manwon(selfNet);
+    $('rBaby').textContent = manwon(babyNet);
+    $('rInfer').textContent = manwon(inferNet);
+    $('rTotal').textContent = won(total * 10000);
+
+    var v = $('verdict');
+    if (salary <= 0) {
+      v.className = 'verdict v-no';
+      v.textContent = '총급여를 먼저 넣어 주세요.';
+    } else if (general + self + baby + infer <= threshold) {
+      v.className = 'verdict v-no';
+      v.textContent = '의료비 합계가 문턱(' + manwon(threshold) + ')을 넘지 못해 공제액이 0원이에요.';
+    } else {
+      v.className = 'verdict v-ok';
+      v.textContent = '문턱 ' + manwon(threshold) + '을 넘었어요. 아래가 공제 대상이에요.';
+    }
+
+    if (credit > 0) {
+      $('credit').textContent = won(credit * 10000);
+      $('creditSub').textContent = '지방소득세 10%까지 더하면 ' + won(total * 10000) + '을 돌려받는 셈이에요.';
+    } else {
+      $('credit').textContent = '0원';
+      $('creditSub').textContent = '공제 대상 의료비가 없어요.';
+    }
+
+    var notes = [];
+    if (general > 0 && generalExcess > 700) {
+      notes.push('일반 부양가족 의료비는 한도 700만원에 걸려서, 초과분 ' + manwon(generalExcess - 700) + '은 공제에서 빠졌어요.');
+    }
+    if (general > 0 && general < threshold) {
+      notes.push('일반 의료비가 문턱에 못 미쳐, 모자란 ' + manwon(threshold - general) + '을 한도 없는 의료비에서 먼저 뺐어요.');
+    }
+    notes.push('실손보험금·본인부담상한제 환급금을 받은 금액은 빼고 넣어야 정확해요.');
+    $('note').textContent = notes.join(' ');
+
+    $('result').classList.add('show');
+    $('result').scrollIntoView({behavior:'smooth', block:'start'});
+  });
+})();
+</script>
+</body>
+</html>
